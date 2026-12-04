@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,21 +16,21 @@
         }
 
         main {
-            max-width: 600px;
+            width: 100%;
+            max-width: 450px;
             margin: 24px;
-            padding: 40px;
+            padding: 32px;
             border-radius: 16px;
             background: white;
             box-shadow: 0 12px 40px #18342a18;
+            box-sizing: border-box;
         }
 
         h1 {
-            margin-top: 0;
+            margin-top: 12px;
+            margin-bottom: 8px;
             color: #26734d;
-        }
-
-        p {
-            line-height: 1.6;
+            font-size: 1.6rem;
         }
 
         .status {
@@ -39,15 +39,149 @@
             border-radius: 999px;
             background: #e5f5eb;
             color: #21613f;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin: 20px 0;
+        }
+
+        .tabs button {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #d1e3d8;
+            background: #f3f6f4;
+            color: #18342a;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .tabs button.active {
+            background: #26734d;
+            color: white;
+            border-color: #26734d;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        input {
+            padding: 10px 12px;
+            border: 1px solid #cddbd2;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+
+        button[type="submit"] {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: #26734d;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 4px;
+        }
+
+        button[type="submit"]:hover {
+            background: #1e5c3d;
+        }
+
+        .hidden {
+            display: none;
         }
     </style>
 </head>
 <body>
 <main>
     <span class="status">Application is running</span>
-    <h1>Welcome to Start Spring</h1>
-    <p>Your Spring Boot application is up and running. This home page is served from the app's static resources.</p>
+    <h1>حياك الله</h1>
+
+    <div class="tabs">
+        <button id="tabLogin" class="active" onclick="showTab('login')">تسجيل الدخول</button>
+        <button id="tabRegister" onclick="showTab('register')">إنشاء حساب</button>
+    </div>
+
+    <form id="loginForm">
+        <input type="email" id="loginEmail" placeholder="البريد الإلكتروني" required>
+        <input type="password" id="loginPassword" placeholder="كلمة المرور" required>
+        <button type="submit">دخول</button>
+    </form>
+
+    <form id="registerForm" class="hidden">
+        <input type="text" id="regName" placeholder="الاسم" required>
+        <input type="email" id="regEmail" placeholder="البريد الإلكتروني" required>
+        <input type="text" id="regPhone" placeholder="رقم الجوال" required>
+        <input type="password" id="regPassword" placeholder="كلمة المرور" required>
+        <button type="submit">إنشاء حساب</button>
+    </form>
 </main>
+
+<script>
+    function showTab(tab) {
+        const isLogin = tab === 'login';
+        document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+        document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+        document.getElementById('tabLogin').classList.toggle('active', isLogin);
+        document.getElementById('tabRegister').classList.toggle('active', !isLogin);
+    }
+
+    async function registerUser(name, email, phone, password) {
+        const response = await fetch('/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, email, password,phone })
+        });
+
+        if (response.status === 201) {
+            const user = await response.json();
+            alert('تم إنشاء الحساب بنجاح: ' + user.name);
+            showTab('login');
+        } else if (response.status === 409) {
+            alert('هذا البريد الإلكتروني مستخدم');
+        } else {
+            alert('تأكد من تعبئة جميع الحقول بشكل صحيح');
+        }
+    }
+
+    async function loginUser(email, password) {
+        const response = await fetch('/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+
+        if (response.ok) {
+            const user = await response.json();
+            localStorage.setItem('currentUser', JSON.stringify(user));
+            alert('ارحببببب ' + user.name);
+        } else if (response.status === 401) {
+            alert('البريد الإلكتروني أو كلمة المرور غير صحيحة');
+        }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+        loginUser(email, password);
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const name = document.getElementById('regName').value;
+        const email = document.getElementById('regEmail').value;
+        const phone = document.getElementById('regPhone').value;
+        const password = document.getElementById('regPassword').value;
+        registerUser(name, email, phone, password);
+    });
+</script>
 </body>
 </html>
